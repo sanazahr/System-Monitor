@@ -1,0 +1,104 @@
+/* Base dark (default) */
+:root {
+  --bg: #0b111a;
+  --bg-2: #111c2b;
+  --panel: #0f1720;
+  --panel-2: #131d29;
+  --border: #1e2a3a;
+  --text: #e2e8f0;
+  --muted: #6b7a8f;
+  --accent: #38bdf8;
+  --accent-2: #a78bfa;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --ok: #34d399;
+  --chart-grid: #1e2a3a;
+  --chart-tick: #6b7a8f;
+  --chart-tooltip-bg: #0f1720;
+  --chart-tooltip-border: #1e2a3a;
+  --shadow-accent: rgba(56, 189, 248, 0.12);
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f7fb;
+  --bg-2: #e9eff7;
+  --panel: #ffffff;
+  --panel-2: #f0f4fa;
+  --border: #d6e0ec;
+  --text: #1a2734;
+  --muted: #5a6b7d;
+  --accent: #0284c7;
+  --accent-2: #7c3aed;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --ok: #059669;
+  --chart-grid: #e1e8f0;
+  --chart-tick: #5a6b7d;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #d6e0ec;
+  --shadow-accent: rgba(2, 132, 199, 0.15);
+}
+
+:root[data-theme="midnight"] {
+  --bg: #060b17;
+  --bg-2: #0a1424;
+  --panel: #0b1626;
+  --panel-2: #101d33;
+  --border: #1a2b47;
+  --text: #dbe6f5;
+  --muted: #6d84a8;
+  --accent: #60a5fa;
+  --accent-2: #818cf8;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --ok: #34d399;
+  --chart-grid: #1a2b47;
+  --chart-tick: #6d84a8;
+  --chart-tooltip-bg: #0b1626;
+  --chart-tooltip-border: #1a2b47;
+  --shadow-accent: rgba(96, 165, 250, 0.15);
+}
+
+:root[data-theme="forest"] {
+  --bg: #0a1510;
+  --bg-2: #102219;
+  --panel: #0e1c15;
+  --panel-2: #13271d;
+  --border: #1e3a2b;
+  --text: #ddeee2;
+  --muted: #6e9a80;
+  --accent: #34d399;
+  --accent-2: #a3e635;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --ok: #22c55e;
+  --chart-grid: #1e3a2b;
+  --chart-tick: #6e9a80;
+  --chart-tooltip-bg: #0e1c15;
+  --chart-tooltip-border: #1e3a2b;
+  --shadow-accent: rgba(52, 211, 153, 0.15);
+}
+
+:root[data-theme="sunset"] {
+  --bg: #1a1014;
+  --bg-2: #2a171a;
+  --panel: #1e1316;
+  --panel-2: #2b1a1d;
+  --border: #3d2429;
+  --text: #f6e6e1;
+  --muted: #b08a83;
+  --accent: #fb923c;
+  --accent-2: #f472b6;
+  --danger: #ef4444;
+  --warn: #facc15;
+  --ok: #4ade80;
+  --chart-grid: #3d2429;
+  --chart-tick: #b08a83;
+  --chart-tooltip-bg: #1e1316;
+  --chart-tooltip-border: #3d2429;
+  --shadow-accent: rgba(251, 146, 60, 0.15);
+}
+
+html, body, .app {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
