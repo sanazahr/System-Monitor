@@ -30,7 +30,9 @@ function ForecastCard({ title, data }) {
       <div className="forecast-card">
         <h4>{title}</h4>
         <div className="forecast-status muted">Not enough data yet</div>
-        <p className="hint">{data.message}</p>
+        <p className="hint">
+          {data.message || "Need more history to fit a trend line."}
+        </p>
       </div>
     );
   }
@@ -78,7 +80,9 @@ function ForecastCard({ title, data }) {
         )}
       </div>
 
-      <div className={`confidence conf-${(data.confidence || "low").toLowerCase()}`}>
+      <div
+        className={`confidence conf-${(data.confidence || "low").toLowerCase()}`}
+      >
         Confidence: {data.confidence} (R²={data.r2})
       </div>
     </div>
@@ -161,6 +165,7 @@ export default function ForecastPanel() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let cancel = false;
@@ -168,15 +173,16 @@ export default function ForecastPanel() {
     async function load() {
       try {
         setLoading(true);
+        setError(null);
         const r = await fetch("/api/insights/forecast");
+        if (!r.ok) throw new Error("Failed to fetch forecast");
         const j = await r.json();
 
         if (!cancel) {
           setData(j);
-          setError(null);
         }
       } catch (e) {
-        if (!cancel) setError(e.message);
+        if (!cancel) setError(e.message || "Unknown error");
       } finally {
         if (!cancel) setLoading(false);
       }
@@ -187,11 +193,43 @@ export default function ForecastPanel() {
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [retryTick]);
 
-  if (loading) return <div className="empty">Fitting forecast…</div>;
-  if (error) return <div className="banner err">{error}</div>;
+  if (loading) {
+    return (
+      <div className="insights-panel" aria-busy="true">
+        <div className="empty-state">
+          <div className="empty-icon">⏳</div>
+          <div className="empty-title">Fitting forecast…</div>
+          <div className="empty-desc">
+            Running linear regression over disk and memory history.
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="insights-panel">
+        <div className="error-state">
+          <div>⚠ {error}</div>
+          <button
+            className="close-btn"
+            style={{ width: "auto", padding: "6px 14px" }}
+            onClick={() => setRetryTick((t) => t + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (!data) return null;
+
+  const noSeries =
+    !data.disk?.series && !data.memory?.series;
 
   return (
     <div className="insights-panel">
@@ -211,9 +249,17 @@ export default function ForecastPanel() {
         <ForecastCard title="Memory" data={data.memory} />
       </div>
 
-      {data.disk?.series && (
-        <ForecastChart data={data.disk} title="Disk" />
+      {noSeries && (
+        <div className="empty-state">
+          <div className="empty-icon">📊</div>
+          <div className="empty-title">No forecast chart yet</div>
+          <div className="empty-desc">
+            Need at least 1 minute of history to plot the projection.
+          </div>
+        </div>
       )}
+
+      {data.disk?.series && <ForecastChart data={data.disk} title="Disk" />}
 
       {data.memory?.series && (
         <ForecastChart data={data.memory} title="Memory" />

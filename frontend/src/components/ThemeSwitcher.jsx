@@ -11,9 +11,7 @@ const THEMES = [
 function getInitialTheme() {
   const saved = localStorage.getItem("sm-theme");
   if (saved && THEMES.some((t) => t.id === saved)) return saved;
-  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-    return "light";
-  }
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
   return "dark";
 }
 
@@ -26,21 +24,34 @@ export default function ThemeSwitcher() {
     localStorage.setItem("sm-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <div className="theme-switcher">
-      <button className="theme-btn" onClick={() => setOpen((o) => !o)} title="Change theme">
+      <button
+        className="theme-btn"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Change theme"
+        title="Change theme (T to cycle)"
+      >
         🎨 <span className="theme-label">{THEMES.find((t) => t.id === theme)?.label}</span>
       </button>
       {open && (
-        <div className="theme-menu" onMouseLeave={() => setOpen(false)}>
+        <div className="theme-menu" role="listbox" onMouseLeave={() => setOpen(false)}>
           {THEMES.map((t) => (
             <button
               key={t.id}
+              role="option"
+              aria-selected={t.id === theme}
               className={`theme-option ${t.id === theme ? "active" : ""}`}
-              onClick={() => {
-                setTheme(t.id);
-                setOpen(false);
-              }}
+              onClick={() => { setTheme(t.id); setOpen(false); }}
             >
               <span className="theme-swatch" style={{ background: t.swatch }} />
               {t.label}

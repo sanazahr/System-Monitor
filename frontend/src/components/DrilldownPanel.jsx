@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -58,10 +58,20 @@ function processChartData(procs, mode) {
   });
 }
 
+const SCREEN_IDS = { cpu: "S3", memory: "S4", disk: "S5", process: "S6" };
+
 /* -------------------------- main panel -------------------------- */
 
 export default function DrilldownPanel({ kind, snapshot, onClose }) {
   const [view, setView] = useState("size");
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   if (!snapshot) return null;
 
@@ -76,10 +86,17 @@ export default function DrilldownPanel({ kind, snapshot, onClose }) {
   }, [kind, snapshot, view]);
 
   return (
-    <div className="drilldown">
+    <div className="drilldown" role="region" aria-label={title(kind)}>
       <div className="drilldown-header">
-        <h2>{title(kind)}</h2>
-        <button className="close-btn" onClick={onClose}>
+        <h2>
+          {title(kind)}{" "}
+          <span className="screen-id-badge">{SCREEN_IDS[kind] || "S1"}</span>
+        </h2>
+        <button
+          className="close-btn"
+          onClick={onClose}
+          aria-label="Close drilldown"
+        >
           ✕
         </button>
       </div>
